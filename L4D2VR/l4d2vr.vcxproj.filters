@@ -24,6 +24,63 @@
     <ClInclude Include="vr.h">
       <Filter>Source Files</Filter>
     </ClInclude>
+    <ClInclude Include="vr_hands.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_scope.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_reload.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_player.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_feel.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_touch.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_climb.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_solid.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_smoke.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_radio.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_fun.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_action.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_life.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_sights.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_sight_mesh.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_fit.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_body.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_grab.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="vr_hands_mesh.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
     <ClInclude Include="hooks.h">
       <Filter>Source Files</Filter>
     </ClInclude>
@@ -818,7 +875,68 @@
     <ClCompile Include="hooks.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\thirdparty\minhook\src\buffer.c" />
+    <ClCompile Include="..\thirdparty\minhook\src\hook.c" />
+    <ClCompile Include="..\thirdparty\minhook\src\trampoline.c" />
+    <ClCompile Include="..\thirdparty\minhook\src\hde\hde32.c" />
     <ClCompile Include="vr.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_hands.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_scope.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_reload.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_player.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_feel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_touch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_climb.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_solid.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_smoke.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_radio.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_fun.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_action.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_life.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_sights.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_sight_mesh.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_fit.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_body.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_grab.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="vr_hands_mesh.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="game.cpp">

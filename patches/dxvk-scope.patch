@@ -1,0 +1,18 @@
+diff --git a/src/d3d9/d3d9_device.cpp b/src/d3d9/d3d9_device.cpp
+index 5afbfba..8298d2b 100644
+--- a/src/d3d9/d3d9_device.cpp
++++ b/src/d3d9/d3d9_device.cpp
+@@ -523,6 +523,13 @@ namespace dxvk {
+               texture.ref()->GetSurfaceLevel(0, &g_Game->m_VR->m_D9BlankSurface);
+               g_D3DVR9->GetVRDesc(g_Game->m_VR->m_D9BlankSurface, &texDesc);
+           }
++          else if (texID == VR::Texture_Scope)
++          {
++              textureTarget = &g_Game->m_VR->m_VKScope;
++              g_Game->m_VR->m_D9ScopeTexture = texture.ref();
++              texture.ref()->GetSurfaceLevel(0, &g_Game->m_VR->m_D9ScopeSurface);
++              g_D3DVR9->GetVRDesc(g_Game->m_VR->m_D9ScopeSurface, &texDesc);
++          }
+ 
+           memcpy(&textureTarget->m_VulkanData, &texDesc, sizeof(vr::VRVulkanTextureData_t));
+           textureTarget->m_VRTexture.handle = &textureTarget->m_VulkanData;

@@ -187,3 +187,71 @@ void Game::ClientCmd_Unrestricted(const char* szCmdString)
         m_EngineClient->ClientCmd_Unrestricted(szCmdString);
 }
 
+namespace
+{
+    // Only the parts of the engine's console interface that are needed here
+    struct ConCommandBase
+    {
+        void** vtable;
+        ConCommandBase* next;
+        bool registered;
+        const char* name;
+        const char* help;
+        int flags;
+    };
+
+    class ICvar
+    {
+    public:
+        virtual bool Connect(void* factory) = 0;
+        virtual void Disconnect() = 0;
+        virtual void* QueryInterface(const char* name) = 0;
+        virtual int Init() = 0;
+        virtual void Shutdown() = 0;
+        virtual int AllocateDLLIdentifier() = 0;
+        virtual void RegisterConCommand(void* command) = 0;
+        virtual void UnregisterConCommand(void* command) = 0;
+        virtual void UnregisterConCommands(int id) = 0;
+        virtual const char* GetCommandLineValue(const char* name) = 0;
+        virtual ConCommandBase* FindCommandBase(const char* name) = 0;
+    };
+
+    constexpr int FCVAR_CHEAT = 1 << 14;
+}
+
+int Game::GetConVarInt(const char* name)
+{
+    // ConVar follows ConCommandBase: IConVar vtable, parent, default, string, length, float, int
+    struct ConVar : ConCommandBase
+    {
+        void** convarVtable;
+        ConVar* parent;
+        const char* defaultValue;
+        const char* stringValue;
+        int stringLength;
+        float floatValue;
+        int intValue;
+    };
+
+    static ICvar* cvar = static_cast<ICvar*>(GetInterfaceSafe("vstdlib.dll", "VEngineCvar007"));
+    ConCommandBase* command = cvar ? cvar->FindCommandBase(name) : nullptr;
+    if (!command || !command->name || _stricmp(command->name, name) != 0)
+        return 0;
+    const ConVar* parent = static_cast<ConVar*>(command)->parent;
+    return parent ? parent->intValue : 0;
+}
+
+bool Game::AllowCheatCommand(const char* name)
+{
+    static ICvar* cvar = static_cast<ICvar*>(GetInterfaceSafe("vstdlib.dll", "VEngineCvar007"));
+    ConCommandBase* command = cvar ? cvar->FindCommandBase(name) : nullptr;
+    if (!command || !command->name || _stricmp(command->name, name) != 0)
+    {
+        logMsg("[Grab] command not found: %s", name);
+        return false;
+    }
+
+    command->flags &= ~FCVAR_CHEAT;
+    return true;
+}
+

@@ -1,6 +1,20 @@
 #pragma once
 #include "openvr.h"
 #include "vector.h"
+#include "vr_hands.h"
+#include "vr_grab.h"
+#include "vr_player.h"
+#include "vr_reload.h"
+#include "vr_sights.h"
+#include "vr_fit.h"
+#include "vr_feel.h"
+#include "vr_touch.h"
+#include "vr_life.h"
+#include "vr_fun.h"
+#include "vr_radio.h"
+#include "vr_climb.h"
+#include "vr_solid.h"
+#include "vr_action.h"
 #include <chrono>
 
 #define MAX_STR_LEN 256
@@ -9,6 +23,7 @@ class Game;
 class IDirect3DTexture9;
 class IDirect3DSurface9;
 class ITexture;
+class CViewSetup;
 
 
 struct TrackedDevicePoseData 
@@ -107,24 +122,29 @@ public:
 		Texture_LeftEye,
 		Texture_RightEye,
 		Texture_HUD,
-		Texture_Blank
+		Texture_Blank,
+		Texture_Scope
 	};
 
 	ITexture *m_LeftEyeTexture;
 	ITexture *m_RightEyeTexture;
 	ITexture *m_HUDTexture;
 	ITexture *m_BlankTexture = nullptr;
+	ITexture *m_ScopeTexture = nullptr;
 
-	IDirect3DSurface9 *m_D9LeftEyeSurface;
-	IDirect3DSurface9 *m_D9RightEyeSurface;
+	IDirect3DSurface9 *m_D9LeftEyeSurface = nullptr;
+	IDirect3DSurface9 *m_D9RightEyeSurface = nullptr;
 	IDirect3DSurface9 *m_D9HUDSurface;
 	IDirect3DSurface9 *m_D9BlankSurface;
+	IDirect3DSurface9 *m_D9ScopeSurface = nullptr;
+	IDirect3DTexture9 *m_D9ScopeTexture = nullptr;
 
 	SharedTextureHolder m_VKLeftEye;
 	SharedTextureHolder m_VKRightEye;
 	SharedTextureHolder m_VKBackBuffer;
 	SharedTextureHolder m_VKHUD;
 	SharedTextureHolder m_VKBlankTexture;
+	SharedTextureHolder m_VKScope;
 
 	bool m_IsVREnabled = false;
 	bool m_IsInitialized = false;
@@ -138,7 +158,9 @@ public:
 
 	// action set
 	vr::VRActionSetHandle_t m_ActionSet;
-	vr::VRActiveActionSet_t m_ActiveActionSet;
+	vr::VRActionSetHandle_t m_BaseActionSet = vr::k_ulInvalidActionSetHandle;
+	vr::VRActiveActionSet_t m_ActiveActionSets[2] = {}; // main, base (hand skeletons)
+	uint32_t m_NumActiveActionSets = 1;
 
 	// actions
 	vr::VRActionHandle_t m_ActionJump;
@@ -183,6 +205,80 @@ public:
 	float m_HudSize = 1.1;
 	bool m_HudAlwaysVisible = false;
 
+	VrHands m_Hands;
+	bool m_HandsEnabled = true;
+	bool m_ArmsEnabled = true;
+	bool m_HandsLogged = false;
+	const CViewSetup *m_HandsView = nullptr; // eye that still needs its hands drawn
+	bool m_HandsRightEye = false;
+	HandMatrix m_TrackingToWorld = {};
+
+	// By VrHands::Hand. The last known pose is kept while a controller isn't tracked, which is
+	// also the case when the headset switches to hand tracking.
+	vr::TrackedDevicePose_t m_ControllerPoses[2] = {};
+	bool m_IsControllerTracked[2] = {};
+	struct StickState
+	{
+		float x = 0.0f;
+		float y = 0.0f;
+		bool isStuck = false;
+		bool wasLost = false;
+		std::chrono::steady_clock::time_point lastChange;
+		bool mustCenter = false;
+		std::chrono::steady_clock::time_point centerUntil;
+	};
+	StickState m_Sticks[2];
+	void UpdateControllers();
+	// Ignores a thumbstick that was let go while the controller wasn't tracked.
+	void FilterStick(int hand, vr::InputAnalogActionData_t &data);
+
+	VrGrab m_Grab;
+	bool m_GrabEnabled = true;
+	VrFit m_Fit;
+	VrReload m_Reload;
+	VrPlayer m_Player;
+	VrFeel m_Feel;
+	VrTouch m_Touch;
+	VrLife m_Life;
+	VrFun m_Fun;
+	VrRadio m_Radio;
+	VrClimb m_Climb;
+	VrSolid m_Solid;
+	VrAction m_Action;
+	bool m_IsGameShoveWanted = false; // swinging a hand also does the game's own shove
+	bool m_IsGunLightEnabled = true;
+	bool m_AreInjuriesFelt = true;    // trembling and heavy breathing when the health is low
+	bool m_IsCrouchEnabled = true;    // the character crouches with the player
+	bool m_IsCrouching = false;       // for real
+	bool m_IsCrouchToggled = false;   // with the button
+	float m_StandingHeight = 0.0f;    // of the headset in meters, 0 if it isn't known
+	float m_CrouchOffset = 0.0f;      // puts the camera back where the headset is
+	float m_ViewHeight = 62.0f;       // of the game's camera above the feet
+	void UpdateCrouch(const void *localPlayer);
+	// Where the flashlight shines when a gun is held. False if there is none.
+	bool GetGunLight(Vector &origin, Vector &forward, Vector &right, Vector &up);
+	bool m_IsWatchEnabled = true;
+	bool m_IsPulseEnabled = true; // when the health is low
+	bool m_IsHudWanted = true;
+	bool m_AreShadowsShared = false;
+	void Step(const char *name);
+	bool m_IsMemoryChecked = true;
+	double m_WaitTime = 0.0, m_OwnTime = 0.0; // of the last frame, in milliseconds
+	// How long the last frame took, for the log.
+	void NoteFrame(std::chrono::steady_clock::time_point leftEye, std::chrono::steady_clock::time_point rightEye);
+	bool HasWatch() const { return m_IsWatchEnabled && m_Grab.IsManaged() && m_Hands.HasWrist(VrHands::Hand_Left); }
+	void UpdateWatch(const void *localPlayer);
+	float m_ShoveSpeed = 2.2f; // meters per second, 0 disables
+
+	static constexpr int ScopeTextureSize = 768;
+	VrScope m_Scope;
+	VrSights m_Sights;
+	int m_MountedScopeHand = -1; // the hand whose weapon has the scope in use, unless it's built in
+	Vector m_ScopeOrigin;
+	QAngle m_ScopeAngles;
+	float m_ScopeZoom = 4.0f;
+	bool m_RenderingScope = false;
+
 	VR() {};
 	VR(Game *game);
 	int SetActionManifest(const char *fileName);
@@ -194,6 +290,7 @@ public:
 	void GetPoses();
 	void UpdatePosesAndActions();
 	void GetViewParameters();
+	void UpdateProjection();
 	void ProcessMenuInput();
 	void ProcessInput();
 	VMatrix VMatrixFromHmdMatrix(const vr::HmdMatrix34_t &hmdMat);
@@ -202,9 +299,24 @@ public:
 	bool CheckOverlayIntersectionForController(vr::VROverlayHandle_t overlayHandle, vr::ETrackedControllerRole controllerRole);
 	QAngle GetRightControllerAbsAngle();
 	Vector GetRightControllerAbsPos();
+	// Where the active weapon's bullets start: on its line of sight.
+	Vector GetShotOrigin();
 	Vector GetRecommendedViewmodelAbsPos();
 	QAngle GetRecommendedViewmodelAbsAngle();
 	void UpdateTracking();
+	void UpdateHands();
+	void BeginHandsEye(const CViewSetup &view, bool rightEye);
+	void DrawHands();
+	// The controller's transform to the world, turned by the other hand if it helps holding.
+	HandMatrix GetHeldTransform(int hand) const;
+	// Without recoil and weight.
+	HandMatrix GetSteadyTransform(int hand) const;
+	// Puts the gloves onto the weapons that were just drawn.
+	void UpdateGloves();
+	const HandMatrix *GetDrawnWeaponBone();
+	// Decides whether the scope is in use. Call before rendering the eyes.
+	bool UpdateScope();
+	bool AreHandsVisible() const { return m_HandsEnabled && m_Hands.HasDrawn(); }
 	Vector GetViewAngle();
 	Vector GetViewOriginLeft();
 	Vector GetViewOriginRight();

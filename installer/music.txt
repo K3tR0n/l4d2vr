@@ -1,0 +1,5 @@
+Put the songs for the radio in this folder: mp3, wav, wma or m4a. They are played in the order of
+their names. If the folder is empty, the radio plays the songs of the game's jukebox.
+
+Radyonun calacagi muzikleri bu klasore koy: mp3, wav, wma ya da m4a. Adlarina gore sirayla calar.
+Klasor bossa oyunun muzik kutusundaki sarkilar calar.

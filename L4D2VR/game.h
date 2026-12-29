@@ -77,6 +77,7 @@ public:
     bool m_Initialized = false;
     bool m_PerformingMelee = false;
     int m_CurrentUsercmdID = -1;
+    void* m_LocalServerPlayer = nullptr; // only while hosting
 
     // === Player VR State (Multiplayer) ===
     std::array<Player, 24> m_PlayersVRInfo;
@@ -99,6 +100,10 @@ public:
     // === Command Execution ===
     void ClientCmd(const char* szCmdString);
     void ClientCmd_Unrestricted(const char* szCmdString);
+
+    // Lets us run a command that normally needs sv_cheats, on our own local server.
+    bool AllowCheatCommand(const char* name);
+    int GetConVarInt(const char* name);
 
     // === Logging ===
     static void logMsg(const char* fmt, ...);
